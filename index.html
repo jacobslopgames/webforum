@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>webforum</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #eef2ff;
+      color: #000;
+      margin: 0;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      border-bottom: 1px solid #b7c5d9;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      color: #af0a0f;
+      margin: 0;
+      font-size: 26px;
+    }
+    .panel {
+      background: #d6daf0;
+      border: 1px solid #b7c5d9;
+      padding: 15px;
+      max-width: 520px;
+      margin: 0 auto 20px auto;
+    }
+    .auth-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .auth-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .auth-form {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #b7c5d9;
+      display: none;
+    }
+    .auth-form.active {
+      display: block;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tab-btn {
+      background: #eef2ff;
+      border: 1px solid #b7c5d9;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      color: #34345c;
+    }
+    .tab-btn.active {
+      background: #34345c;
+      color: #fff;
+    }
+    input[type="text"], input[type="password"], input[type="file"], textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 6px;
+      padding: 8px;
+      font-family: inherit;
+      border: 1px solid #b7c5d9;
+      background: #fff;
+    }
+    button.primary-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      background-color: #af0a0f;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.primary-btn:disabled {
+      background-color: #888;
+      cursor: not-allowed;
+    }
+    .small-btn {
+      background: #eef2ff;
+      border: 1px solid #b7c5d9;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #34345c;
+      font-weight: bold;
+    }
+    .small-btn:hover {
+      background: #dfe5fa;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #333;
+    }
+    .toolbar {
+      max-width: 900px;
+      margin: 0 auto 15px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .board {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .post {
+      background: #d6daf0;
+      border: 1px solid #b7c5d9;
+      padding: 12px;
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+    .post-header {
+      font-size: 13px;
+      color: #117743;
+      font-weight: bold;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .user-badge {
+      background: #117743;
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .post-meta {
+      color: #555;
+      font-weight: normal;
+      font-size: 12px;
+    }
+    .delete-btn {
+      background: none;
+      border: 1px solid #af0a0f;
+      color: #af0a0f;
+      font-size: 11px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .delete-btn:hover {
+      background: #af0a0f;
+      color: #fff;
+    }
+    .file-info {
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .file-info a {
+      color: #34345c;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+    .post-media {
+      float: left;
+      margin-right: 15px;
+      margin-bottom: 10px;
+      max-width: 250px;
+      max-height: 250px;
+      border: 1px solid #b7c5d9;
+    }
+    .file-box {
+      float: left;
+      margin-right: 15px;
+      margin-bottom: 10px;
+      padding: 20px;
+      background: #eef2ff;
+      border: 1px solid #b7c5d9;
+      font-size: 12px;
+      text-align: center;
+    }
+    .post-comment {
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .status-msg {
+      font-size: 12px;
+      color: #af0a0f;
+      margin-top: 8px;
+      text-align: center;
+      min-height: 16px;
+    }
+    .hint {
+      font-size: 11px;
+      color: #555;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>webforum</h1>
+  </header>
+
+  <!-- Account Panel -->
+  <div class="panel">
+    <div class="auth-bar">
+      <div id="sessionStatus">Posting as: <strong>Anonymous</strong></div>
+      <div class="auth-controls" id="authButtons">
+        <button class="small-btn" id="toggleAuthBtn">Log In / Sign Up</button>
+      </div>
+    </div>
+
+    <div class="auth-form" id="authForm">
+      <div class="auth-tabs">
+        <button type="button" class="tab-btn active" id="loginTab">Log In</button>
+        <button type="button" class="tab-btn" id="signupTab">Sign Up</button>
+      </div>
+      <input type="text" id="authUsername" placeholder="Username (unique, 3-20 chars)" maxlength="20" autocomplete="username">
+      <input type="password" id="authPassword" placeholder="Password (min 4 chars)" autocomplete="current-password">
+      <div class="hint" id="authHint">Log in with an existing account.</div>
+      <button type="button" class="primary-btn" id="authSubmitBtn">Log In</button>
+      <div class="status-msg" id="authStatus"></div>
+    </div>
+  </div>
+
+  <!-- Post Creation Panel -->
+  <div class="panel">
+    <strong>Create New Post</strong>
+    <textarea id="comment" rows="3" placeholder="Write a comment (optional if uploading a file)..."></textarea>
+    <input type="file" id="fileInput">
+    <div class="checkbox-row" id="anonOptionRow" style="display: none;">
+      <input type="checkbox" id="postAnonCheck">
+      <label for="postAnonCheck">Post anonymously anyway (hide my username)</label>
+    </div>
+    <button class="primary-btn" id="submitBtn">Post</button>
+    <div class="status-msg" id="status"></div>
+  </div>
+
+  <!-- Board Controls -->
+  <div class="toolbar">
+    <span id="postCount">0 posts saved</span>
+    <div>
+      <button class="small-btn" id="exportBtn">Export Board (.json)</button>
+      <button class="small-btn" id="importBtn">Import Board (.json)</button>
+      <input type="file" id="importInput" accept=".json" style="display:none;">
+    </div>
+  </div>
+
+  <div class="board" id="board">
+    <p style="text-align:center;">Loading posts...</p>
+  </div>
+
+  <script>
+    const DB_NAME = "webforum_db";
+    const DB_VERSION = 1;
+    const POSTS_STORE = "posts";
+    const USERS_STORE = "users";
+    const SESSION_KEY = "webforum_current_user";
+    const channel = new BroadcastChannel("webforum_sync");
+
+    let db = null;
+    let authMode = "login";
+    let currentUser = null;
+
+    // DOM Elements
+    const sessionStatus = document.getElementById("sessionStatus");
+    const authButtons = document.getElementById("authButtons");
+    const authForm = document.getElementById("authForm");
+    const loginTab = document.getElementById("loginTab");
+    const signupTab = document.getElementById("signupTab");
+    const authUsername = document.getElementById("authUsername");
+    const authPassword = document.getElementById("authPassword");
+    const authHint = document.getElementById("authHint");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authStatus = document.getElementById("authStatus");
+
+    const commentInput = document.getElementById("comment");
+    const fileInput = document.getElementById("fileInput");
+    const anonOptionRow = document.getElementById("anonOptionRow");
+    const postAnonCheck = document.getElementById("postAnonCheck");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusDiv = document.getElementById("status");
+    const boardDiv = document.getElementById("board");
+    const postCount = document.getElementById("postCount");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importInput = document.getElementById("importInput");
+
+    // Initialize IndexedDB
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(POSTS_STORE)) {
+            database.createObjectStore(POSTS_STORE, { keyPath: "id", autoIncrement: true });
+          }
+          if (!database.objectStoreNames.contains(USERS_STORE)) {
+            // usernameKey is lowercase unique primary key -> guarantees only one account per name
+            database.createObjectStore(USERS_STORE, { keyPath: "usernameKey" });
+          }
+        };
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    // Password Hashing (Salted SHA-256)
+    function generateSalt() {
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function hashPassword(password, salt) {
+      const enc = new TextEncoder();
+      const data = enc.encode(salt + ":" + password);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // Auth UI State
+    function setAuthMode(mode) {
+      authMode = mode;
+      authStatus.textContent = "";
+      if (mode === "login") {
+        loginTab.classList.add("active");
+        signupTab.classList.remove("active");
+        authSubmitBtn.textContent = "Log In";
+        authHint.textContent = "Log in with your existing username and password.";
+        authPassword.setAttribute("autocomplete", "current-password");
+      } else {
+        signupTab.classList.add("active");
+        loginTab.classList.remove("active");
+        authSubmitBtn.textContent = "Create Account";
+        authHint.textContent = "Each username can only belong to one account at a time.";
+        authPassword.setAttribute("autocomplete", "new-password");
+      }
+    }
+
+    loginTab.addEventListener("click", () => setAuthMode("login"));
+    signupTab.addEventListener("click", () => setAuthMode("signup"));
+
+    function updateSessionUI() {
+      if (currentUser) {
+        sessionStatus.innerHTML = `Logged in as: <strong>${escapeHTML(currentUser.displayName)}</strong>`;
+        authButtons.innerHTML = `<button class="small-btn" id="logoutBtn">Log Out</button>`;
+        document.getElementById("logoutBtn").addEventListener("click", logout);
+        authForm.classList.remove("active");
+        anonOptionRow.style.display = "flex";
+      } else {
+        sessionStatus.innerHTML = `Posting as: <strong>Anonymous</strong>`;
+        authButtons.innerHTML = `<button class="small-btn" id="toggleAuthBtn">Log In / Sign Up</button>`;
+        document.getElementById("toggleAuthBtn").addEventListener("click", () => {
+          authForm.classList.toggle("active");
+          authStatus.textContent = "";
+        });
+        anonOptionRow.style.display = "none";
+        postAnonCheck.checked = false;
+      }
+    }
+
+    function restoreSession() {
+      try {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved) {
+          currentUser = JSON.parse(saved);
+        } else {
+          currentUser = null;
+        }
+      } catch {
+        currentUser = null;
+      }
+      updateSessionUI();
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      updateSessionUI();
+      renderPosts();
+      channel.postMessage({ type: "session_changed" });
+    }
+
+    // Sign Up (Strict single account per username) & Log In
+    authSubmitBtn.addEventListener("click", async () => {
+      const rawName = authUsername.value.trim();
+      const password = authPassword.value;
+      const usernameKey = rawName.toLowerCase();
+
+      if (!rawName || rawName.length < 3 || rawName.length > 20) {
+        authStatus.textContent = "Username must be 3 to 20 characters.";
+        return;
+      }
+      if (!/^[a-zA-Z0-9_-]+$/.test(rawName)) {
+        authStatus.textContent = "Username can only contain letters, numbers, _ and -.";
+        return;
+      }
+      if (usernameKey === "anonymous") {
+        authStatus.textContent = "The username 'Anonymous' is reserved.";
+        return;
+      }
+      if (!password || password.length < 4) {
+        authStatus.textContent = "Password must be at least 4 characters.";
+        return;
+      }
+
+      authSubmitBtn.disabled = true;
+      authStatus.textContent = "Processing...";
+
+      try {
+        if (authMode === "signup") {
+          const salt = generateSalt();
+          const hash = await hashPassword(password, salt);
+
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction([USERS_STORE], "readwrite");
+            const store = tx.objectStore(USERS_STORE);
+            const checkReq = store.get(usernameKey);
+
+            checkReq.onsuccess = () => {
+              if (checkReq.result) {
+                reject(new Error("That username is already taken by another account."));
+                return;
+              }
+              const addReq = store.add({
+                usernameKey: usernameKey,
+                displayName: rawName,
+                salt: salt,
+                passwordHash: hash,
+                createdAt: Date.now()
+              });
+              addReq.onsuccess = () => resolve();
+              addReq.onerror = () => reject(new Error("That username is already taken by another account."));
+            };
+            checkReq.onerror = () => reject(new Error("Database error checking username."));
+          });
+
+          currentUser = { usernameKey, displayName: rawName };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+          authUsername.value = "";
+          authPassword.value = "";
+          authStatus.textContent = "";
+          updateSessionUI();
+          renderPosts();
+          channel.postMessage({ type: "session_changed" });
+        } else {
+          const userRecord = await new Promise((resolve, reject) => {
+            const tx = db.transaction([USERS_STORE], "readonly");
+            const store = tx.objectStore(USERS_STORE);
+            const req = store.get(usernameKey);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(new Error("Database error during login."));
+          });
+
+          if (!userRecord) {
+            throw new Error("Account not found.");
+          }
+
+          const candidateHash = await hashPassword(password, userRecord.salt);
+          if (candidateHash !== userRecord.passwordHash) {
+            throw new Error("Incorrect password.");
+          }
+
+          currentUser = {
+            usernameKey: userRecord.usernameKey,
+            displayName: userRecord.displayName
+          };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+          authUsername.value = "";
+          authPassword.value = "";
+          authStatus.textContent = "";
+          updateSessionUI();
+          renderPosts();
+          channel.postMessage({ type: "session_changed" });
+        }
+      } catch (err) {
+        authStatus.textContent = err.message;
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
+    });
+
+    // Save Post
+    submitBtn.addEventListener("click", async () => {
+      const comment = commentInput.value.trim();
+      const file = fileInput.files[0];
+
+      if (!comment && !file) {
+        statusDiv.textContent = "Please write a comment or choose a file.";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusDiv.textContent = "Saving post...";
+
+      try {
+        let fileData = null;
+        if (file) {
+          fileData = await readFileAsDataURL(file);
+        }
+
+        const isAnonymous = !currentUser || postAnonCheck.checked;
+        const post = {
+          authorName: isAnonymous ? "Anonymous" : currentUser.displayName,
+          authorKey: isAnonymous ? null : currentUser.usernameKey,
+          isAnonymous: isAnonymous,
+          comment: comment,
+          fileName: file ? file.name : null,
+          fileType: file ? file.type : null,
+          fileSize: file ? file.size : null,
+          fileData: fileData,
+          createdAt: Date.now()
+        };
+
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction([POSTS_STORE], "readwrite");
+          const store = tx.objectStore(POSTS_STORE);
+          const req = store.add(post);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+
+        commentInput.value = "";
+        fileInput.value = "";
+        statusDiv.textContent = "Saved!";
+        setTimeout(() => (statusDiv.textContent = ""), 2000);
+
+        await renderPosts();
+        channel.postMessage({ type: "posts_updated" });
+      } catch (err) {
+        console.error(err);
+        statusDiv.textContent = "Failed to save post.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Delete Post (ONLY allowed for named posts owned by the currently logged-in account; NEVER anonymous posts)
+    async function deletePost(post) {
+      if (post.isAnonymous || !post.authorKey) {
+        return;
+      }
+      if (!currentUser || currentUser.usernameKey !== post.authorKey) {
+        return;
+      }
+
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction([POSTS_STORE], "readwrite");
+        const store = tx.objectStore(POSTS_STORE);
+        const req = store.delete(post.id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+
+      await renderPosts();
+      channel.postMessage({ type: "posts_updated" });
+    }
+
+    // Render Posts
+    async function renderPosts() {
+      const posts = await new Promise((resolve, reject) => {
+        const tx = db.transaction([POSTS_STORE], "readonly");
+        const store = tx.objectStore(POSTS_STORE);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+
+      posts.sort((a, b) => b.createdAt - a.createdAt);
+      postCount.textContent = `${posts.length} post${posts.length === 1 ? "" : "s"} saved`;
+      boardDiv.innerHTML = "";
+
+      if (posts.length === 0) {
+        boardDiv.innerHTML = `<p style="text-align:center; color:#555;">No posts yet. Be the first to post!</p>`;
+        return;
+      }
+
+      posts.forEach((post) => {
+        const postEl = document.createElement("div");
+        postEl.className = "post";
+
+        const dateStr = new Date(post.createdAt).toLocaleString();
+        const isNamed = !post.isAnonymous && post.authorKey;
+        const canDelete = Boolean(
+          isNamed && currentUser && currentUser.usernameKey === post.authorKey
+        );
+
+        const authorDisplay = isNamed
+          ? `${escapeHTML(post.authorName)} <span class="user-badge">User</span>`
+          : `Anonymous`;
+
+        let fileHTML = "";
+        if (post.fileData && post.fileName) {
+          const sizeLabel = post.fileSize ? ` (${formatBytes(post.fileSize)})` : "";
+          fileHTML += `
+            <div class="file-info">
+              File: <a href="${post.fileData}" download="${escapeHTML(post.fileName)}">${escapeHTML(post.fileName)}</a>${sizeLabel} [Download]
+            </div>
+          `;
+
+          if (post.fileType && post.fileType.startsWith("image/")) {
+            fileHTML += `<a href="${post.fileData}" download="${escapeHTML(post.fileName)}"><img src="${post.fileData}" class="post-media" alt="Uploaded image"></a>`;
+          } else {
+            fileHTML += `<div class="file-box">📁<br>${escapeHTML(post.fileName)}</div>`;
+          }
+        }
+
+        postEl.innerHTML = `
+          <div class="post-header">
+            <div>
+              ${authorDisplay}
+              <span class="post-meta">${dateStr} • No.${post.id}</span>
+            </div>
+            ${canDelete ? `<button class="delete-btn" data-id="${post.id}">Delete</button>` : ""}
+          </div>
+          ${fileHTML}
+          <div class="post-comment">${escapeHTML(post.comment || "")}</div>
+        `;
+
+        if (canDelete) {
+          const delBtn = postEl.querySelector(".delete-btn");
+          delBtn.addEventListener("click", () => deletePost(post));
+        }
+
+        boardDiv.appendChild(postEl);
+      });
+    }
+
+    // Export / Import Board State (.json)
+    exportBtn.addEventListener("click", async () => {
+      const posts = await new Promise((resolve, reject) => {
+        const tx = db.transaction([POSTS_STORE], "readonly");
+        const req = tx.objectStore(POSTS_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+
+      const payload = {
+        app: "webforum",
+        exportedAt: new Date().toISOString(),
+        posts: posts
+      };
+
+      const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `webforum-backup-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener("click", () => importInput.click());
+
+    importInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || !Array.isArray(data.posts)) {
+          alert("Invalid backup file.");
+          return;
+        }
+
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction([POSTS_STORE], "readwrite");
+          const store = tx.objectStore(POSTS_STORE);
+          data.posts.forEach((p) => {
+            const copy = { ...p };
+            delete copy.id;
+            store.add(copy);
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+
+        await renderPosts();
+        channel.postMessage({ type: "posts_updated" });
+        alert(`Imported ${data.posts.length} posts.`);
+      } catch (err) {
+        console.error(err);
+        alert("Failed to import JSON file.");
+      } finally {
+        importInput.value = "";
+      }
+    });
+
+    // Sync across open tabs
+    channel.onmessage = (event) => {
+      if (event.data?.type === "posts_updated") {
+        renderPosts();
+      } else if (event.data?.type === "session_changed") {
+        restoreSession();
+        renderPosts();
+      }
+    };
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === SESSION_KEY) {
+        restoreSession();
+        renderPosts();
+      }
+    });
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>'"]/g, (tag) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;"
+      }[tag]));
+    }
+
+    // Boot
+    (async () => {
+      await initDB();
+      restoreSession();
+      await renderPosts();
+    })();
+  </script>
+</body>
+</html>
